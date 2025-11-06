@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #ffffff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .converter-container {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 500px;
+            width: 100%;
+            opacity: 0;
+            animation: slideInUp 1s ease-out 0.3s forwards;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .input-label {
+            display: block;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .temperature-input {
+            width: 100%;
+            max-width: 250px;
+            padding: 20px;
+            font-size: 2rem;
+            text-align: center;
+            border: none;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-radius: 15px;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            outline: none;
+            box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .temperature-input:focus {
+            box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.2), 0 0 20px rgba(78, 205, 196, 0.3);
+            border: 1px solid rgba(78, 205, 196, 0.5);
+        }
+
+        .temperature-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 1.5rem;
+        }
+
+        .conversion-options {
+            margin-bottom: 30px;
+        }
+
+        .options-title {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .radio-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px 25px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            width: 100%;
+            max-width: 350px;
+            position: relative;
+        }
+
+        .radio-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .radio-item.selected {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.3), rgba(68, 160, 141, 0.3));
+            border: 1px solid rgba(78, 205, 196, 0.5);
+            box-shadow: 0 5px 20px rgba(78, 205, 196, 0.2);
+        }
+
+        .custom-radio {
+            position: relative;
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+        }
+
+        .custom-radio input[type="radio"] {
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .radio-checkmark {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 20px;
+            width: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .custom-radio input:checked ~ .radio-checkmark {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            border-color: #4ecdc4;
+        }
+
+        .radio-checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+            top: 3px;
+            left: 3px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .custom-radio input:checked ~ .radio-checkmark:after {
+            display: block;
+        }
+
+        .radio-label {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .conversion-arrow {
+            font-size: 1.5rem;
+            color: #4ecdc4;
+        }
+
+        .convert-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .convert-btn:hover {
+            background: linear-gradient(135deg, #26a69a, #2e8b57);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(78, 205, 196, 0.4);
+        }
+
+        .convert-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .result-text {
+            font-family: 'Courier New', monospace;
+            font-size: 2rem;
+            color: white;
+            text-align: center;
+            line-height: 1.5;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .result-text.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result-text.success {
+            color: #4ecdc4;
+            text-shadow: 0 2px 10px rgba(78, 205, 196, 0.3);
+        }
+
+        .result-text.error {
+            color: #ff6b6b;
+            font-size: 1.2rem;
+            text-shadow: 0 2px 10px rgba(255, 107, 107, 0.3);
+        }
+
+        .temperature-scale {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .temperature-scale.show {
+            opacity: 1;
+        }
+
+        .scale-info {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 15px;
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .quick-conversions {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .quick-title {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .quick-items {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .quick-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 5px 10px;
+            border-radius: 8px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #4ecdc4;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.3s ease-out;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .converter-container {
+                padding: 30px;
+                margin: 0 10px;
+            }
+
+            .temperature-input {
+                font-size: 1.7rem;
+                padding: 15px;
+                max-width: 200px;
+            }
+
+            .result-text {
+                font-size: 1.7rem;
+            }
+
+            .back-button {
+                top: 15px;
+                left: 15px;
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                margin-bottom: 30px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .converter-container {
+                padding: 25px;
+                max-width: 100%;
+            }
+
+            .temperature-input {
+                font-size: 1.5rem;
+                padding: 12px;
+                max-width: 180px;
+            }
+
+            .radio-item {
+                padding: 12px 20px;
+                max-width: 100%;
+            }
+
+            .radio-label {
+                font-size: 1rem;
+            }
+
+            .convert-btn {
+                padding: 15px;
+                font-size: 1.1rem;
+            }
+
+            .result-text {
+                font-size: 1.5rem;
+            }
+
+            .scale-info {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+            }
+
+            .back-button {
+                position: static;
+                margin-bottom: 20px;
+                align-self: flex-start;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .temperature-input {
+                font-size: 1.3rem;
+                max-width: 160px;
+            }
+
+            .result-text {
+                font-size: 1.3rem;
+            }
+
+            .temperature-scale {
+                gap: 10px;
+            }
+        }
+
+        /* Landscape orientation on mobile */
+        @media (orientation: landscape) and (max-height: 500px) {
+            body {
+                flex-direction: row;
+                gap: 30px;
+                align-items: center;
+            }
+
+            .header {
+                margin-bottom: 0;
+                margin-right: 20px;
+                min-width: 250px;
+                text-align: left;
+            }
+
+            .converter-container {
+                max-width: 450px;
+                padding: 25px;
+            }
+
+            .back-button {
+                top: 10px;
+                left: 10px;
+            }
+
+            .temperature-input {
+                font-size: 1.5rem;
+                max-width: 180px;
+            }
+
+            .result-text {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-button">
+        <span>←</span> Back to Projects
+    </a>
+
+    <div class="header">
+        <h1>🌡️ Temperature Converter</h1>
+        <p>Convert between Celsius and Fahrenheit</p>
+    </div>
+
+    <div class="converter-container">
+        <div class="input-section">
+            <label class="input-label">Enter Temperature:</label>
+            <input type="number" id="temperatureInput" class="temperature-input" placeholder="0" step="0.1">
+        </div>
+
+        <div class="conversion-options">
+            <h2 class="options-title">Conversion Type:</h2>
+            <div class="radio-container">
+                <div class="radio-item" id="celsiusToFahrenheit">
+                    <div class="custom-radio">
+                        <input type="radio" id="toFahrenheit" name="conversion" value="toFahrenheit">
+                        <span class="radio-checkmark"></span>
+                    </div>
+                    <label for="toFahrenheit" class="radio-label">
+                        Celsius <span class="conversion-arrow">➡️</span> Fahrenheit
+                    </label>
+                </div>
+
+                <div class="radio-item" id="fahrenheitToCelsius">
+                    <div class="custom-radio">
+                        <input type="radio" id="toCelsius" name="conversion" value="toCelsius">
+                        <span class="radio-checkmark"></span>
+                    </div>
+                    <label for="toCelsius" class="radio-label">
+                        Fahrenheit <span class="conversion-arrow">➡️</span> Celsius
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <button class="convert-btn" onclick="convertTemperature()">🔄 Convert Temperature</button>
+
+        <div class="result-section">
+            <div id="result" class="result-text">Select conversion type and enter temperature</div>
+            <div class="temperature-scale" id="temperatureScale">
+                <div class="scale-info">Freezing: 0°C / 32°F</div>
+                <div class="scale-info">Boiling: 100°C / 212°F</div>
+            </div>
+        </div>
+
+        <div class="quick-conversions">
+            <div class="quick-title">Quick Reference:</div>
+            <div class="quick-items">
+                <div class="quick-item" onclick="quickConvert(0, 'C')">0°C</div>
+                <div class="quick-item" onclick="quickConvert(32, 'F')">32°F</div>
+                <div class="quick-item" onclick="quickConvert(100, 'C')">100°C</div>
+                <div class="quick-item" onclick="quickConvert(212, 'F')">212°F</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const temperatureInput = document.getElementById('temperatureInput');
+        const toFahrenheitRadio = document.getElementById('toFahrenheit');
+        const toCelsiusRadio = document.getElementById('toCelsius');
+        const celsiusToFahrenheitItem = document.getElementById('celsiusToFahrenheit');
+        const fahrenheitToCelsiusItem = document.getElementById('fahrenheitToCelsius');
+        const resultDiv = document.getElementById('result');
+        const temperatureScale = document.getElementById('temperatureScale');
+
+        let currentResult = null;
+
+        // Initialize event listeners
+        function initializeEventListeners() {
+            // Radio button changes
+            toFahrenheitRadio.addEventListener('change', updateRadioSelection);
+            toCelsiusRadio.addEventListener('change', updateRadioSelection);
+            
+            // Radio item clicks
+            celsiusToFahrenheitItem.addEventListener('click', () => {
+                toFahrenheitRadio.checked = true;
+                updateRadioSelection();
+            });
+            
+            fahrenheitToCelsiusItem.addEventListener('click', () => {
+                toCelsiusRadio.checked = true;
+                updateRadioSelection();
+            });
+
+            // Input changes
+            temperatureInput.addEventListener('input', () => {
+                if (currentResult !== null) {
+                    convertTemperature();
+                }
+            });
+
+            // Enter key support
+            temperatureInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    convertTemperature();
+                }
+            });
+        }
+
+        function updateRadioSelection() {
+            // Remove selected class from both items
+            celsiusToFahrenheitItem.classList.remove('selected');
+            fahrenheitToCelsiusItem.classList.remove('selected');
+            
+            // Add selected class to the appropriate item
+            if (toFahrenheitRadio.checked) {
+                celsiusToFahrenheitItem.classList.add('selected');
+            } else if (toCelsiusRadio.checked) {
+                fahrenheitToCelsiusItem.classList.add('selected');
+            }
+
+            // Auto-convert if there's a previous result
+            if (currentResult !== null) {
+                convertTemperature();
+            }
+        }
+
+        function convertTemperature() {
+            const inputValue = parseFloat(temperatureInput.value);
+            
+            // Validation
+            if (isNaN(inputValue) || temperatureInput.value === '') {
+                showResult('❗ Please enter a valid number', 'error');
+                return;
+            }
+
+            if (!toFahrenheitRadio.checked && !toCelsiusRadio.checked) {
+                showResult('❗ Please select a conversion type', 'error');
+                return;
+            }
+
+            let result;
+            let resultText;
+            
+            if (toFahrenheitRadio.checked) {
+                // Celsius to Fahrenheit
+                result = (inputValue * 9/5) + 32;
+                resultText = `${inputValue}°C = ${result.toFixed(2)}°F`;
+            } else if (toCelsiusRadio.checked) {
+                // Fahrenheit to Celsius
+                result = (inputValue - 32) * (5/9);
+                resultText = `${inputValue}°F = ${result.toFixed(2)}°C`;
+            }
+
+            currentResult = result;
+            showResult(resultText, 'success');
+            showTemperatureScale();
+            
+            // Add pulse effect to input
+            temperatureInput.classList.add('pulse');
+            setTimeout(() => {
+                temperatureInput.classList.remove('pulse');
+            }, 300);
+        }
+
+        function showResult(message, type) {
+            // Clear previous classes
+            resultDiv.classList.remove('show', 'success', 'error');
+            
+            setTimeout(() => {
+                resultDiv.textContent = message;
+                resultDiv.classList.add('show', type);
+            }, 100);
+        }
+
+        function showTemperatureScale() {
+            temperatureScale.classList.add('show');
+        }
+
+        function quickConvert(value, unit) {
+            temperatureInput.value = value;
+            
+            if (unit === 'C') {
+                toFahrenheitRadio.checked = true;
+            } else {
+                toCelsiusRadio.checked = true;
+            }
+            
+            updateRadioSelection();
+            convertTemperature();
+            
+            // Focus on input
+            temperatureInput.focus();
+        }
+
+        function getTemperatureDescription(temp, unit) {
+            if (unit === 'C') {
+                if (temp < 0) return 'Below freezing ❄️';
+                if (temp < 10) return 'Very cold 🥶';
+                if (temp < 20) return 'Cool 😊';
+                if (temp < 30) return 'Warm ☀️';
+                if (temp < 40) return 'Hot 🔥';
+                return 'Extremely hot 🌋';
+            } else {
+                if (temp < 32) return 'Below freezing ❄️';
+                if (temp < 50) return 'Very cold 🥶';
+                if (temp < 68) return 'Cool 😊';
+                if (temp < 86) return 'Warm ☀️';
+                if (temp < 104) return 'Hot 🔥';
+                return 'Extremely hot 🌋';
+            }
+        }
+
+        // Add ripple effect to convert button
+        document.querySelector('.convert-btn').addEventListener('click', function(e) {
+            let ripple = document.createElement('span');
+            ripple.style.cssText = `
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.6);
+                animation: ripple 0.6s ease-out;
+                pointer-events: none;
+            `;
+            
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            
+            this.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+
+        // Add CSS for ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                0% {
+                    transform: scale(0);
+                    opacity: 1;
+                }
+                100% {
+                    transform: scale(2);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeEventListeners();
+            temperatureInput.focus();
+        });
+    </script>
+</body>
+</html>

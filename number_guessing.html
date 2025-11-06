@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Guessing Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #ffffff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            opacity: 0;
+            animation: slideInUp 1s ease-out 0.3s forwards;
+        }
+
+        .game-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .range-display {
+            font-size: 1.5rem;
+            color: #4ecdc4;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(78, 205, 196, 0.3);
+        }
+
+        .attempts-display {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 10px;
+        }
+
+        .status-display {
+            font-size: 1.1rem;
+            color: #ffa726;
+            font-weight: 500;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .guess-input {
+            width: 100%;
+            max-width: 300px;
+            padding: 20px;
+            font-size: 1.8rem;
+            text-align: center;
+            border: none;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-weight: 300;
+            letter-spacing: 2px;
+            outline: none;
+            box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .guess-input:focus {
+            box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.2), 0 0 20px rgba(78, 205, 196, 0.3);
+            border: 1px solid rgba(78, 205, 196, 0.5);
+        }
+
+        .guess-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 1.2rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: nowrap;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            min-width: 100px;
+            flex: 1;
+            max-width: 140px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #26a69a, #2e8b57);
+            box-shadow: 0 8px 25px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ffa726, #ff9800);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            box-shadow: 0 8px 25px rgba(255, 167, 38, 0.4);
+        }
+
+        .feedback {
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .feedback-text.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feedback-text.success {
+            color: #4ecdc4;
+            text-shadow: 0 2px 10px rgba(78, 205, 196, 0.3);
+        }
+
+        .feedback-text.error {
+            color: #ff6b6b;
+            text-shadow: 0 2px 10px rgba(255, 107, 107, 0.3);
+        }
+
+        .feedback-text.hint {
+            color: #ffa726;
+            text-shadow: 0 2px 10px rgba(255, 167, 38, 0.3);
+        }
+
+        .game-over {
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.3s ease-out;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .game-container {
+                padding: 30px;
+                margin: 0 10px;
+            }
+
+            .range-display {
+                font-size: 1.3rem;
+            }
+
+            .guess-input {
+                font-size: 1.5rem;
+                padding: 15px;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+                min-width: 90px;
+                max-width: 120px;
+            }
+
+            .feedback-text {
+                font-size: 1.1rem;
+            }
+
+            .back-button {
+                top: 15px;
+                left: 15px;
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                margin-bottom: 30px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .game-container {
+                padding: 25px;
+                max-width: 100%;
+            }
+
+            .game-info {
+                padding: 20px;
+                margin-bottom: 25px;
+            }
+
+            .range-display {
+                font-size: 1.2rem;
+            }
+
+            .guess-input {
+                font-size: 1.3rem;
+                padding: 12px;
+                max-width: 100%;
+            }
+
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+                min-width: 80%;
+                max-width: 200px;
+            }
+
+            .feedback {
+                min-height: 60px;
+                padding: 15px;
+            }
+
+            .feedback-text {
+                font-size: 1rem;
+            }
+
+            .back-button {
+                position: static;
+                margin-bottom: 20px;
+                align-self: flex-start;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .guess-input {
+                font-size: 1.2rem;
+            }
+
+            .btn {
+                padding: 10px 16px;
+                font-size: 0.95rem;
+            }
+        }
+
+        /* Landscape orientation on mobile */
+        @media (orientation: landscape) and (max-height: 500px) {
+            body {
+                flex-direction: row;
+                gap: 30px;
+                align-items: center;
+            }
+
+            .header {
+                margin-bottom: 0;
+                margin-right: 20px;
+                min-width: 250px;
+                text-align: left;
+            }
+
+            .game-container {
+                max-width: 500px;
+                padding: 25px;
+            }
+
+            .back-button {
+                top: 10px;
+                left: 10px;
+            }
+
+            .button-group {
+                flex-direction: row;
+                gap: 10px;
+            }
+
+            .btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+                min-width: 80px;
+                max-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-button">
+        <span>←</span> Back to Projects
+    </a>
+
+    <div class="header">
+        <h1>🎯 Number Guessing Game</h1>
+        <p>Can you guess the secret number?</p>
+    </div>
+
+    <div class="game-container">
+        <div class="game-info">
+            <div class="range-display" id="rangeDisplay">Guess a number between 1 - 100</div>
+            <div class="attempts-display" id="attemptsDisplay">Attempts: 0</div>
+            <div class="status-display" id="statusDisplay">Think of a number and make your guess!</div>
+        </div>
+
+        <div class="input-section">
+            <input type="number" id="guessInput" class="guess-input" placeholder="Enter your guess" min="1" max="100">
+        </div>
+
+        <div class="button-group">
+            <button id="submitBtn" class="btn btn-primary">Submit Guess</button>
+            <button id="newGameBtn" class="btn btn-secondary">New Game</button>
+        </div>
+
+        <div class="feedback" id="feedback">
+            <div class="feedback-text" id="feedbackText">Make your first guess!</div>
+        </div>
+    </div>
+
+    <script>
+        class NumberGuessingGame {
+            constructor() {
+                this.minNum = 1;
+                this.maxNum = 100;
+                this.answer = 0;
+                this.attempts = 0;
+                this.gameRunning = false;
+                
+                this.initElements();
+                this.initGame();
+                this.bindEvents();
+            }
+
+            initElements() {
+                this.guessInput = document.getElementById('guessInput');
+                this.submitBtn = document.getElementById('submitBtn');
+                this.newGameBtn = document.getElementById('newGameBtn');
+                this.rangeDisplay = document.getElementById('rangeDisplay');
+                this.attemptsDisplay = document.getElementById('attemptsDisplay');
+                this.statusDisplay = document.getElementById('statusDisplay');
+                this.feedback = document.getElementById('feedback');
+                this.feedbackText = document.getElementById('feedbackText');
+            }
+
+            bindEvents() {
+                this.submitBtn.addEventListener('click', () => this.handleGuess());
+                this.newGameBtn.addEventListener('click', () => this.initGame());
+                
+                this.guessInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.handleGuess();
+                    }
+                });
+
+                this.guessInput.addEventListener('input', () => {
+                    this.clearFeedback();
+                });
+
+                // Add ripple effect to buttons
+                document.querySelectorAll('.btn').forEach(button => {
+                    button.addEventListener('click', function(e) {
+                        let ripple = document.createElement('span');
+                        ripple.style.cssText = `
+                            position: absolute;
+                            border-radius: 50%;
+                            background: rgba(255, 255, 255, 0.6);
+                            animation: ripple 0.6s ease-out;
+                            pointer-events: none;
+                        `;
+                        
+                        const rect = button.getBoundingClientRect();
+                        const size = Math.max(rect.width, rect.height);
+                        const x = e.clientX - rect.left - size / 2;
+                        const y = e.clientY - rect.top - size / 2;
+                        
+                        ripple.style.width = ripple.style.height = size + 'px';
+                        ripple.style.left = x + 'px';
+                        ripple.style.top = y + 'px';
+                        
+                        button.style.position = 'relative';
+                        button.style.overflow = 'hidden';
+                        button.appendChild(ripple);
+                        
+                        setTimeout(() => {
+                            ripple.remove();
+                        }, 600);
+                    });
+                });
+            }
+
+            initGame() {
+                this.answer = Math.floor(Math.random() * (this.maxNum - this.minNum + 1)) + this.minNum;
+                this.attempts = 0;
+                this.gameRunning = true;
+                
+                this.updateDisplay();
+                this.guessInput.value = '';
+                this.guessInput.disabled = false;
+                this.submitBtn.disabled = false;
+                
+                this.showFeedback('Make your first guess!', 'hint');
+                this.feedback.classList.remove('game-over');
+                
+                // Focus on input
+                this.guessInput.focus();
+            }
+
+            handleGuess() {
+                if (!this.gameRunning) return;
+
+                const guess = parseInt(this.guessInput.value);
+                
+                if (this.validateGuess(guess)) {
+                    this.attempts++;
+                    this.processGuess(guess);
+                    this.updateDisplay();
+                }
+            }
+
+            validateGuess(guess) {
+                if (isNaN(guess) || this.guessInput.value === '') {
+                    this.showFeedback('❗ Please enter a valid number', 'error');
+                    this.addPulseEffect();
+                    return false;
+                }
+                
+                if (guess < this.minNum || guess > this.maxNum) {
+                    this.showFeedback(`❗ Please enter a number between ${this.minNum} and ${this.maxNum}`, 'error');
+                    this.addPulseEffect();
+                    return false;
+                }
+                
+                return true;
+            }
+
+            processGuess(guess) {
+                if (guess < this.answer) {
+                    this.showFeedback('📈 TOO LOW! Try a higher number', 'hint');
+                } else if (guess > this.answer) {
+                    this.showFeedback('📉 TOO HIGH! Try a lower number', 'hint');
+                } else {
+                    this.gameWon();
+                }
+                
+                // Clear input for next guess
+                if (this.gameRunning) {
+                    this.guessInput.value = '';
+                    this.guessInput.focus();
+                }
+            }
+
+            gameWon() {
+                this.gameRunning = false;
+                this.guessInput.disabled = true;
+                this.submitBtn.disabled = true;
+                this.feedback.classList.add('game-over');
+                
+                const message = this.attempts === 1 
+                    ? `🎉 AMAZING! You got it in just 1 attempt! The answer was ${this.answer}` 
+                    : `🎉 CORRECT! The answer was ${this.answer}. It took you ${this.attempts} attempts`;
+                
+                this.showFeedback(message, 'success');
+                this.statusDisplay.textContent = 'Game Complete! 🏆';
+            }
+
+            showFeedback(message, type) {
+                this.feedbackText.classList.remove('show', 'success', 'error', 'hint');
+                
+                setTimeout(() => {
+                    this.feedbackText.textContent = message;
+                    this.feedbackText.classList.add('show', type);
+                }, 100);
+            }
+
+            clearFeedback() {
+                if (this.gameRunning && this.attempts > 0) {
+                    this.feedbackText.classList.remove('show');
+                }
+            }
+
+            updateDisplay() {
+                this.rangeDisplay.textContent = `Guess a number between ${this.minNum} - ${this.maxNum}`;
+                this.attemptsDisplay.textContent = `Attempts: ${this.attempts}`;
+                
+                if (this.gameRunning) {
+                    this.statusDisplay.textContent = this.attempts === 0 
+                        ? 'Think of a number and make your guess!' 
+                        : 'Keep trying! You can do it! 💪';
+                }
+            }
+
+            addPulseEffect() {
+                this.guessInput.classList.add('pulse');
+                setTimeout(() => {
+                    this.guessInput.classList.remove('pulse');
+                }, 300);
+            }
+        }
+
+        // Initialize game when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new NumberGuessingGame();
+        });
+
+        // Add CSS for ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                0% {
+                    transform: scale(0);
+                    opacity: 1;
+                }
+                100% {
+                    transform: scale(2);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

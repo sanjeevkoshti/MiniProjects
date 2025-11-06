@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Projects Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out forwards;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            color: white;
+            margin-bottom: 15px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #ffffff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            color: rgba(255,255,255,0.9);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            padding: 20px 0;
+            justify-items: center;
+        }
+
+        .project-card {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 35px 25px;
+            text-align: center;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: fadeInUp 0.8s ease-out forwards;
+            cursor: pointer;
+            width: 100%;
+            max-width: 350px;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .project-card:nth-child(1) { animation-delay: 0.1s; }
+        .project-card:nth-child(2) { animation-delay: 0.2s; }
+        .project-card:nth-child(3) { animation-delay: 0.3s; }
+        .project-card:nth-child(4) { animation-delay: 0.4s; }
+        .project-card:nth-child(5) { animation-delay: 0.5s; }
+        .project-card:nth-child(6) { animation-delay: 0.6s; }
+        .project-card:nth-child(7) { animation-delay: 0.7s; }
+        .project-card:nth-child(8) { animation-delay: 0.8s; }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, rgba(255,255,255,0.1), transparent);
+            transition: all 0.6s ease;
+            transform: rotate(0deg);
+        }
+
+        .project-card:hover::before {
+            transform: rotate(360deg);
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            background: rgba(255,255,255,0.18);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.25);
+        }
+
+        .project-content {
+            position: relative;
+            z-index: 1;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .project-icon {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 2px 8px rgba(0,0,0,0.2));
+        }
+
+        .project-card:hover .project-icon {
+            transform: scale(1.15);
+            filter: drop-shadow(0 8px 20px rgba(0,0,0,0.3));
+        }
+
+        .project-title {
+            font-size: 1.6rem;
+            color: white;
+            margin-bottom: 15px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .project-description {
+            color: rgba(255,255,255,0.85);
+            line-height: 1.6;
+            margin-bottom: 25px;
+            flex-grow: 1;
+            font-size: 0.95rem;
+        }
+
+        .project-button {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            color: white;
+            padding: 14px 32px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .project-button:hover {
+            background: linear-gradient(45deg, #ff5252, #26a69a);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .floating-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+            animation: float 25s infinite ease-in-out;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 15%;
+            left: 8%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 10%;
+            animation-delay: -8s;
+        }
+
+        .shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            top: 35%;
+            right: 15%;
+            animation-delay: -15s;
+        }
+
+        .shape:nth-child(4) {
+            width: 100px;
+            height: 100px;
+            bottom: 20%;
+            left: 15%;
+            animation-delay: -20s;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-40px) rotate(90deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+            75% {
+                transform: translateY(-60px) rotate(270deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.8rem;
+            }
+            
+            .header p {
+                font-size: 1.1rem;
+                padding: 0 20px;
+            }
+            
+            .projects-grid {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+            
+            .project-card {
+                padding: 30px 20px;
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .project-icon {
+                font-size: 3.8rem;
+            }
+            
+            .project-title {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Mini Projects Dashboard</h1>
+            <p>Explore my collection of 8 interactive mini projects built with modern web technologies. Each project demonstrates different programming concepts and provides engaging user experiences.</p>
+        </div>
+
+        <div class="projects-grid">
+            <div class="project-card" onclick="openProject('calculator')">
+                <div class="project-content">
+                    <div class="project-icon">🧮</div>
+                    <h3 class="project-title">Calculator</h3>
+                    <p class="project-description">A fully functional calculator with clean UI, supporting basic arithmetic operations, decimal numbers, and keyboard input.</p>
+                    <button class="project-button">View Project</button>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="openProject('dice_roller')">
+                <div class="project-content">
+                    <div class="project-icon">🎲</div>
+                    <h3 class="project-title">Dice Roller</h3>
+                    <p class="project-description">Interactive dice rolling app with realistic 3D animations, multiple dice options, and customizable roll counts.</p>
+                    <button class="project-button">View Project</button>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="openProject('hand_games')">
+                <div class="project-content">
+                    <div class="project-icon">✂️</div>
+                    <h3 class="project-title">Hand Games</h3>
+                    <p class="project-description">Classic Rock Paper Scissors game with score tracking, animated gestures, and challenging AI opponent.</p>
+                    <button class="project-button">View Project</button>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="openProject('number_counter')">
+                <div class="project-content">
+                    <div class="project-icon">🔢</div>
+                    <h3 class="project-title">Number Counter</h3>
+                    <p class="project-description">Elegant counter app with smooth animations, increment/decrement controls, and customizable step values.</p>
+                    <button class="project-button">View Project</button>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="openProject('number_guessing')">
+                <div class="project-content">
+                    <div class="project-icon">🎯</div>
+                    <h3 class="project-title">Number Guessing</h3>
+                    <p class="project-description">Fun guessing game with intelligent hints, difficulty levels, and score system to challenge your intuition.</p>
+                    <button class="project-button">View Project</button>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="openProject('password_generator')">
+                <div class="project-content">
+                    <div class="project-icon">🔐</div>
+                    <h3 class="project-title">Password Generator</h3>
+                    <p class="project-description">Secure password generator with customizable options, strength meter, and one-click copy functionality.</p>
+                    <button class="project-button">View Project</button>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="openProject('stopwatch')">
+                <div class="project-content">
+                    <div class="project-icon">⏱️</div>
+                    <h3 class="project-title">Stopwatch</h3>
+                    <p class="project-description">Precision timing tool with start/stop/reset controls, lap time recording, and millisecond accuracy.</p>
+                    <button class="project-button">View Project</button>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="openProject('temperature_converter')">
+                <div class="project-content">
+                    <div class="project-icon">🌡️</div>
+                    <h3 class="project-title">Temperature Converter</h3>
+                    <p class="project-description">Convert temperatures between Celsius, Fahrenheit, and Kelvin with real-time calculations and visual indicators.</p>
+                    <button class="project-button">View Project</button>
+                </div>
+            </div>
+            <div class="project-card" onclick="openProject('weather_dashboard')">
+                <div class="project-content">
+                    <div class="project-icon">🌤</div>
+                    <h3 class="project-title">Weather Dashboard</h3>
+                    <p class="project-description">A beautiful weather dashboard with location-based forecasts and interactive charts.</p>
+                    <button class="project-button">View Project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced click sound effect
+        function playClickSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.1);
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.15);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.15);
+            } catch (e) {
+                // Audio context not supported, silent fail
+            }
+        }
+
+        function openProject(projectName) {
+            playClickSound();
+            
+            // Enhanced visual feedback
+            const card = event.currentTarget;
+            card.style.transform = 'scale(0.95) translateY(-5px)';
+            
+            setTimeout(() => {
+                card.style.transform = '';
+            }, 200);
+            
+            // Project navigation messages
+            const messages = {
+                'calculator': 'Opening Calculator App...\nFull-featured calculator with keyboard support',
+                'dice_roller': 'Opening Dice Roller App...\nRoll dice with realistic animations',
+                'hand_games': 'Opening Hand Games App...\nRock Paper Scissors with AI opponent',
+                'number_counter': 'Opening Number Counter App...\nSimple counter with smooth animations',
+                'number_guessing': 'Opening Number Guessing Game...\nGuess the number with intelligent hints',
+                'password_generator': 'Opening Password Generator App...\nGenerate secure passwords instantly',
+                'stopwatch': 'Opening Stopwatch App...\nPrecision timing with lap functionality',
+                'temperature_converter': 'Opening Temperature Converter App...\nConvert between temperature units',
+                'weather_dashboard': 'Opening Weather Dashboard...\nLocation-based forecasts with interactive charts'
+            };
+            
+            setTimeout(() => {
+                window.location.href = projectName + '.html';
+            }, 250);
+        }
+
+        // Enhanced particle effects
+        document.querySelectorAll('.project-card').forEach(card => {
+            card.addEventListener('mouseenter', createParticleEffect);
+        });
+
+        function createParticleEffect(e) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const particleCount = 8;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.style.cssText = `
+                    position: absolute;
+                    width: 6px;
+                    height: 6px;
+                    background: radial-gradient(circle, rgba(255,255,255,0.9), rgba(255,255,255,0.3));
+                    border-radius: 50%;
+                    pointer-events: none;
+                    z-index: 1000;
+                `;
+                
+                const x = rect.left + Math.random() * rect.width;
+                const y = rect.top + Math.random() * rect.height;
+                
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                
+                document.body.appendChild(particle);
+                
+                // Enhanced particle animation
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 1 + Math.random() * 2;
+                const life = 1500 + Math.random() * 1000;
+                
+                let opacity = 1;
+                let scale = 1;
+                const fadeRate = 1 / life * 16;
+                
+                const animate = () => {
+                    const currentX = parseFloat(particle.style.left);
+                    const currentY = parseFloat(particle.style.top);
+                    
+                    particle.style.left = (currentX + Math.cos(angle) * velocity) + 'px';
+                    particle.style.top = (currentY + Math.sin(angle) * velocity - 0.5) + 'px';
+                    
+                    opacity -= fadeRate;
+                    scale += 0.02;
+                    
+                    particle.style.opacity = opacity;
+                    particle.style.transform = `scale(${scale})`;
+                    
+                    if (opacity > 0) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        document.body.removeChild(particle);
+                    }
+                };
+                
+                requestAnimationFrame(animate);
+            }
+        }
+
+        // Smooth scrolling
+        document.documentElement.style.scrollBehavior = 'smooth';
+
+        // Add loading animation
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease-in';
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
